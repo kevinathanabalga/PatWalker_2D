@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 public class PlayerMovement : MonoBehaviour
@@ -6,18 +7,26 @@ public class PlayerMovement : MonoBehaviour
     public float moveSpeed = 5f;
     public float jumpForce = 10f;
 
+    [Header("Walking Sound")]
+    public AudioClip walkingSound;
+    private AudioSource audioSource;
+
     private Rigidbody2D rb;
     private bool isGrounded;
 
     private void Start()
     {
         rb = GetComponent<Rigidbody2D>();
+
+        // Get the AudioSource component
+        audioSource = GetComponent<AudioSource>();
     }
 
     private void Update()
     {
         Move();
         Jump();
+        WalkingSound();
     }
 
     private void Move()
@@ -40,6 +49,28 @@ public class PlayerMovement : MonoBehaviour
             );
 
             isGrounded = false;
+        }
+    }
+
+    private void WalkingSound()
+    {
+        bool isMoving = Input.GetAxisRaw("Horizontal") != 0;
+
+        if (isMoving && isGrounded)
+        {
+            if (!audioSource.isPlaying)
+            {
+                audioSource.clip = walkingSound;
+                audioSource.loop = true;
+                audioSource.Play();
+            }
+        }
+        else
+        {
+            if (audioSource.isPlaying)
+            {
+                audioSource.Stop();
+            }
         }
     }
 
